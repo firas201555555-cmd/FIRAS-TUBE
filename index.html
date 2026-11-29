@@ -301,7 +301,121 @@ function closePlayer(){
  p.removeAttribute("src");
  p.load();
  document.getElementById("playerBox").style.display="none";
+
+ <script>
+const videos = document.getElementById("videos");
+const API = "https://firas-tube.onrender.com/api/videos";
+
+function createCard(title, author) {
+    const card = document.createElement("div");
+    card.className = "video";
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    thumb.textContent = "🎬";
+
+    const name = document.createElement("h3");
+    name.textContent = title;
+
+    const owner = document.createElement("p");
+    owner.textContent = author;
+
+    card.append(thumb, name, owner);
+    card.onclick = () => demo(title);
+
+    videos.prepend(card);
 }
+
+async function loadServerVideos() {
+    try {
+        const response = await fetch(API);
+        if (!response.ok) throw new Error("Server error");
+
+        const data = await response.json();
+
+        data.forEach(video => {
+            createCard(video.title, video.author);
+        });
+    } catch (error) {
+        console.log("تعذر تحميل الفيديوهات:", error);
+    }
+}
+
+function searchVideos() {
+    const q = document.getElementById("search").value.toLowerCase();
+
+    document.querySelectorAll(".video").forEach(video => {
+        video.style.display =
+            video.innerText.toLowerCase().includes(q) ? "block" : "none";
+    });
+}
+
+async function uploadVideo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+
+    try {
+        const response = await fetch(API, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                title: file.name,
+                author: "FIRAS STUDIO"
+            })
+        });
+
+        if (!response.ok) throw new Error("Upload failed");
+
+        alert("تم حفظ معلومات الفيديو في FIRAS TUBE!");
+    } catch (error) {
+        alert("تعذر الاتصال بالخادم. الفيديو سيبقى محلياً فقط.");
+    }
+
+    const card = document.createElement("div");
+    card.className = "video";
+
+    const thumb = document.createElement("video");
+    thumb.src = url;
+    thumb.muted = true;
+    thumb.className = "thumb";
+    thumb.style.width = "100%";
+
+    const title = document.createElement("h3");
+    title.textContent = file.name;
+
+    const author = document.createElement("p");
+    author.textContent = "FIRAS STUDIO • فيديو محلي";
+
+    card.append(thumb, title, author);
+    card.onclick = () => playVideo(url, file.name);
+    videos.prepend(card);
+
+    event.target.value = "";
+}
+
+function playVideo(url, title) {
+    document.getElementById("playerBox").style.display = "block";
+    document.getElementById("player").src = url;
+    document.getElementById("playerTitle").textContent = title;
+    document.getElementById("playerBox").scrollIntoView({behavior:"smooth"});
+}
+
+function demo(title) {
+    alert("هذا فيديو تجريبي: " + title +
+        "\nتشغيل الفيديوهات المنشورة على الخادم سنضيفه لاحقاً.");
+}
+
+function closePlayer() {
+    const p = document.getElementById("player");
+    p.pause();
+    p.removeAttribute("src");
+    p.load();
+    document.getElementById("playerBox").style.display = "none";
+}
+
+loadServerVideos();
 </script>
 
 </body>
